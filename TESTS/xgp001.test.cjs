@@ -1,0 +1,13 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');
+const {validate,digest}=require('../VALIDATORS/xgp001.cjs');
+const p={id:'p1',actor:'node1',action:'read',target:'registry',policyVersion:'draft1',expiresAt:2000,payloadHash:'a'.repeat(64),financial:false};
+const run=(proposal=p,overrides={})=>validate(proposal,{now:1000,policyVersion:'draft1',evaluate:async(rule,p,hash)=>({status:'PASS',proposalHash:hash,evidenceRef:'mock:'+rule}),...overrides});
+test('all verified mock checks pass',async()=>assert.equal((await run()).status,'PASS'));
+test('missing verifier fails closed',async()=>assert.equal((await run(p,{evaluate:null})).status,'REVIEW'));
+test('expired proposal rejected',async()=>assert.equal((await run({...p,expiresAt:999})).status,'REJECT'));
+test('mandatory veto wins',async()=>assert.equal((await run(p,{evaluate:async(rule,p,hash)=>({status:rule==='authorization'?'REJECT':'PASS',proposalHash:hash,evidenceRef:'mock'})})).status,'REJECT'));
+test('missing evidence blocks',async()=>assert.equal((await run(p,{evaluate:async()=>({status:'PASS'})})).status,'REVIEW'));
+test('modified payload invalidates evidence binding',async()=>assert.equal((await run({...p,payloadHash:'b'.repeat(64)},{evaluate:async()=>({status:'PASS',proposalHash:digest(p),evidenceRef:'mock'})})).status,'REVIEW'));
+test('financial approval required',async()=>assert.equal((await run({...p,financial:true},{evaluate:async(rule,p,hash)=>rule==='humanFinancialApproval'?null:{status:'PASS',proposalHash:hash,evidenceRef:'mock'}})).status,'REVIEW'));
+test('oversight cannot be bypassed',async()=>assert.equal((await run(p,{evaluate:async(rule,p,hash)=>({status:rule==='oversight'?'REJECT':'PASS',proposalHash:hash,evidenceRef:'mock'})})).status,'REJECT'));
