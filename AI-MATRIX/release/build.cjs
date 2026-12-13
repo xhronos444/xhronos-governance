@@ -1,0 +1,1 @@
+const fs=require('node:fs');const path=require('node:path');const root=path.join(__dirname,'..');fs.mkdirSync(path.join(root,'public'),{recursive:true});for(const f of ['index.html','app.js','style.css'])fs.copyFileSync(path.join(root,'mvp',f),path.join(root,'public',f));
