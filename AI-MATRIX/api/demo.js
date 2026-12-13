@@ -1,0 +1,1 @@
+const {runDemo}=require('../mvp/demo.cjs');module.exports=(req,res)=>{res.setHeader('Cache-Control','no-store');if(req.method!=='GET')return res.status(405).end();try{return res.status(200).json(runDemo(req.query.scenario||'normal'));}catch{return res.status(400).json({error:'Invalid scenario'});}};
