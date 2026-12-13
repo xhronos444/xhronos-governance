@@ -1,0 +1,35 @@
+name: AI MATRIX release qualification
+on:
+  push:
+    branches: [work/ai-matrix]
+    paths: ['AI-MATRIX/**', '.github/workflows/ai-matrix-release.yml']
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: matrix_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U fixture -d matrix_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      MATRIX_TEST_DATABASE_URL: postgresql://fixture:fixture_only@127.0.0.1:5432/matrix_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node AI-MATRIX/release/build.cjs
+      - run: node --test AI-MATRIX/mvp/demo.test.cjs
+      - run: npm install --no-save --ignore-scripts --prefix AI-MATRIX/release pg@8.16.3 playwright@1.58.2
+      - run: psql "$MATRIX_TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f AI-MATRIX/release/persistence.sql
+      - run: node --test AI-MATRIX/release/store.test.cjs
+      - run: AI-MATRIX/release/node_modules/.bin/playwright install --with-deps chromium
+      - run: node AI-MATRIX/release/browser.cjs
