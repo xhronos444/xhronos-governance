@@ -1,0 +1,2 @@
+# Release candidate — simulation only
+Vercel root: AI-MATRIX; framework Other; build command node release/build.cjs; output public. API is stateless and has no database credentials. Do not connect Git auto-deploy before approval. The optional persistence adapter is internal and must use an isolated database and authenticated operator boundary before exposure. No public writes, production migration, or deployment authorized. Public demo requires rate limiting and cost review; production identity requires independent attestation, authenticated evidence and ratified policy.
