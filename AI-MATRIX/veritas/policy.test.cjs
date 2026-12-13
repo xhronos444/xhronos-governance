@@ -1,0 +1,10 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {evaluate}=require('./policy.cjs');
+const good={registryStatus:'ACTIVE',keyProof:'PASS',architectureProof:'PASS',protocolProof:'PASS'};
+test('missing evidence fails closed',()=>assert.equal(evaluate(null),'UNVERIFIED'));
+test('revocation prevails',()=>assert.equal(evaluate({...good,registryStatus:'REVOKED'}),'REVOKED'));
+test('failed proof rejects',()=>assert.equal(evaluate({...good,keyProof:'FAIL'}),'REJECTED'));
+test('untrusted status cannot verify',()=>assert.equal(evaluate({...good,registryStatus:'VERIFIED'}),'UNVERIFIED'));
+test('all checks cannot bypass missing consensus',()=>assert.equal(evaluate(good),'UNVERIFIED'));
