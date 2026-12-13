@@ -1,0 +1,1 @@
+{"name":"xhronos-ai-matrix","version":"0.1.0","private":true,"engines":{"node":"24.x"},"scripts":{"build":"node release/build.cjs","test":"node --test ops/*.test.cjs"},"dependencies":{"pg":"8.16.3"}}

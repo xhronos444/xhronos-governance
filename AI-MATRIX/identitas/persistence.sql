@@ -15,6 +15,11 @@ CREATE TABLE identitas.challenge (
  expires_at timestamptz NOT NULL,
  consumed_at timestamptz
 );
+CREATE TABLE identitas.possession (
+ nonce text PRIMARY KEY REFERENCES identitas.challenge(nonce) ON DELETE CASCADE,
+ machine_id text NOT NULL REFERENCES identitas.machine(machine_id),
+ verified_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
 CREATE INDEX challenge_expiry ON identitas.challenge(expires_at);
 REVOKE ALL ON SCHEMA identitas FROM PUBLIC;
 REVOKE ALL ON ALL TABLES IN SCHEMA identitas FROM PUBLIC;

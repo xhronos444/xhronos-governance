@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AI MATRIX · XHRONOS</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="seal" aria-hidden="true">XΩ</span><div><span class="eyebrow">XHRONOS / OPERATIONS</span><h1>AI MATRIX</h1></div></div>
+    <div class="controls"><button type="button" class="secondary" id="logout" hidden>Lock console</button></div>
+  </header>
+  <main>
+    <section class="panel gate" id="gate" aria-labelledby="gate-title">
+      <span class="eyebrow">Operator access</span>
+      <h2 id="gate-title">Unlock console</h2>
+      <p>Enter your operator token to load the protected registry and system status.</p>
+      <form id="login">
+        <label for="credential">Operator token</label>
+        <input id="credential" type="password" maxlength="512" required autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button id="connect" type="submit">Unlock console</button>
+      </form>
+    </section>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <section id="dashboard" aria-labelledby="dashboard-title" hidden>
+      <div class="section-header"><div><span class="eyebrow">System state</span><h2 id="dashboard-title">Operations snapshot</h2></div><button id="refresh" class="secondary" type="button">Refresh snapshot</button></div>
+      <dl class="cards">
+        <div class="panel"><dt>Database</dt><dd id="database"></dd></div>
+        <div class="panel"><dt>Execution</dt><dd id="execution"></dd></div>
+        <div class="panel"><dt>Machines shown</dt><dd id="count"></dd></div>
+      </dl>
+      <p class="meta" id="observed"></p>
+      <section class="panel registry" aria-labelledby="registry-title">
+        <span class="eyebrow">IDENTITAS / CUSTOS</span><h3 id="registry-title">Machine registry</h3>
+        <p>States reflect recorded verification. A current record is not an execution permit.</p>
+        <p id="empty" hidden>No machines were returned by the registry.</p>
+        <table id="machines" hidden>
+          <caption class="sr-only">Machine registry snapshot</caption>
+          <thead><tr><th scope="col">Machine ID</th><th scope="col">Verification state</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+      <section class="panel registry" aria-labelledby="audit-title">
+        <span class="eyebrow">MEMORIA / VERITAS / SUPERBIA</span><h3 id="audit-title">Audit and verification</h3>
+        <p id="audit-state"></p>
+        <p id="evidence-state"></p>
+        <p id="integrity-state"></p>
+        <ol id="audit-events"></ol>
+      </section>
+    </section>
+  </main>
+  <footer>AI MATRIX <span aria-hidden="true">/</span> XHRONOS</footer>
+</body>
+</html>
