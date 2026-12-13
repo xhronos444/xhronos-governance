@@ -1,0 +1,18 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {generateKeyPairSync,sign}=require('node:crypto');
+const {createConsensus}=require('./consensus.cjs');
+const pairs=Array.from({length:3},()=>generateKeyPairSync('ed25519'));
+const validators=pairs.map((p,i)=>({id:String(i),publicKey:p.publicKey.export({type:'spki',format:'pem'})}));
+const c=createConsensus(validators,'isolated-test');
+const e={registryStatus:'ACTIVE',keyProof:'PASS',architectureProof:'PASS',protocolProof:'PASS',machineId:'TEST-1',evidenceHash:'a'.repeat(64),requestId:'b'.repeat(64),issuedAt:1000,expiresAt:61000};
+const vote=(i)=>({id:String(i),signature:sign(null,c.message(e,String(i)),pairs[i].privateKey)});
+test('two distinct signatures',()=>assert.equal(c.evaluate(e,[vote(0),vote(1)],2000),'VERIFIED'));
+test('one signature',()=>assert.equal(c.evaluate(e,[vote(0)],2000),'UNVERIFIED'));
+test('duplicate vote',()=>assert.equal(c.evaluate(e,[vote(0),vote(0)],2000),'UNVERIFIED'));
+test('changed evidence',()=>assert.equal(c.evaluate({...e,evidenceHash:'c'.repeat(64)},[vote(0),vote(1)],2000),'UNVERIFIED'));
+test('expired',()=>assert.equal(c.evaluate(e,[vote(0),vote(1)],61000),'UNVERIFIED'));
+test('revoked',()=>assert.equal(c.evaluate({...e,registryStatus:'REVOKED'},[vote(0),vote(1)],2000),'REVOKED'));
+test('duplicate keys',()=>assert.throws(()=>createConsensus([validators[0],{...validators[0],id:'x'},validators[2]],'test')));
+test('wrong domain',()=>assert.equal(createConsensus(validators,'other').evaluate(e,[vote(0),vote(1)],2000),'UNVERIFIED'));
