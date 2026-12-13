@@ -1,0 +1,2 @@
+# IUDICIUM — draft v0.1.0
+Pure deterministic judgment prototype, not ratified or integrated. Inputs are authenticated server-side evidence, not client assertions. SAFE_MODE is a recommendation, not an actuator. ACCEPT is not a permit. Existing governance consensus, permits, human asset review and legitimate oversight remain unchanged. No operational authority is granted. Production requires proposal-bound evidence, fresh registry verification, constitutional rule evaluation, audit persistence and independent review.
