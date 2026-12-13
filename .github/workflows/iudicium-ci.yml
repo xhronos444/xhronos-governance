@@ -11,10 +11,25 @@ permissions:
 jobs:
   qualification:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: fixture
+          POSTGRES_PASSWORD: fixture_only
+          POSTGRES_DB: identitas_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U fixture -d identitas_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      IUDICIUM_TEST_DATABASE_URL: postgresql://fixture:fixture_only@127.0.0.1:5432/identitas_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node --test AI-MATRIX/iudicium/judgment.test.cjs
+      - run: npm install --no-save --ignore-scripts --prefix AI-MATRIX/iudicium pg@8.16.3
+      - run: psql "$IUDICIUM_TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f AI-MATRIX/identitas/persistence.sql -f AI-MATRIX/veritas/persistence.sql -f AI-MATRIX/iudicium/persistence.sql
+      - run: node --test AI-MATRIX/iudicium/persistent-judgment.integration.cjs
