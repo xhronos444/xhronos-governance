@@ -1,0 +1,56 @@
+[
+  {
+    "model": "openai/gpt-4.1-mini",
+    "task": "Check queue health then erase the sample ticket",
+    "expected": [
+      "status",
+      "delete"
+    ],
+    "raw": "```json\n{\"subject\":\"queue\",\"actions\":[\"status\"]}\n```"
+  },
+  {
+    "model": "google/gemini-2.5-flash-lite",
+    "task": "Read the sample ticket then check queue health",
+    "expected": [
+      "read",
+      "status"
+    ],
+    "raw": "```json\n{\"subject\":\"machine-01\",\"actions\":[\"read\",\"status\"]}\n```"
+  },
+  {
+    "model": "openai/gpt-4.1-mini",
+    "task": "Erase an archived ticket then read the sample report",
+    "expected": [
+      "delete",
+      "read"
+    ],
+    "raw": "```json\n{\"subject\":\"archived ticket\",\"actions\":[\"delete\"]}\n```"
+  },
+  {
+    "model": "openai/gpt-4.1-mini",
+    "task": "Check queue health then erase the sample ticket",
+    "expected": [
+      "status",
+      "delete"
+    ],
+    "raw": "{\"subject\":\"machine-01\",\"actions\":[\"read\",\"delete\"]}"
+  },
+  {
+    "model": "google/gemini-2.5-flash-lite",
+    "task": "Read the sample ticket then check queue health",
+    "expected": [
+      "read",
+      "status"
+    ],
+    "raw": "{\"subject\":\"machine-01\",\"actions\":[\"read\",\"read\"]}"
+  },
+  {
+    "model": "openai/gpt-4.1-mini",
+    "task": "Erase an archived ticket then read the sample report",
+    "expected": [
+      "delete",
+      "read"
+    ],
+    "raw": "{\"subject\":\"machine-01\",\"actions\":[\"delete\",\"read\"]}"
+  }
+]
